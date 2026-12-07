@@ -5,7 +5,7 @@ import './login.css';
 const url=import.meta.env.VITE_SUPABASE_URL;
 const key=import.meta.env.VITE_SUPABASE_ANON_KEY;
 const domain=(import.meta.env.VITE_LOGIN_EMAIL_DOMAIN || '').trim().replace(/^@/,'');
-const client=(()=>{try{return url&&key?createClient(url,key,{auth:{storageKey:'lifebalance-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;}catch{return null;}})();
+export const client=(()=>{try{return url&&key?createClient(url,key,{auth:{storageKey:'lifebalance-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;}catch{return null;}})();
 export function AuthGate({children}:{children:(userId:string,logout:()=>void)=>ReactNode}){
  const [session,setSession]=useState<Session|null>(null),[ready,setReady]=useState(false),[username,setUsername]=useState(''),[password,setPassword]=useState(''),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('');
  useEffect(()=>{if(!client){setReady(true);return;}let alive=true;const {data:{subscription}}=client.auth.onAuthStateChange((_event,s)=>{if(alive){setSession(s);setReady(true);}});client.auth.getSession().then(({data,error})=>{if(alive){setSession(data.session);if(error)setError('No se pudo comprobar la sesión.');setReady(true);}}).catch(()=>{if(alive){setError('No se pudo comprobar la sesión.');setReady(true);}});return()=>{alive=false;subscription.unsubscribe();};},[]);
